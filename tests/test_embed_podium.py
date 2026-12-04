@@ -120,3 +120,28 @@ def test_embed_auto_hoehe_postmessage_171(client, podium_seed):
     # Das Skript ist theme-unabhaengig aktiv (auch dunkel/hell):
     body_hell = client.get("/embed/podium?theme=hell").data.decode("utf-8")
     assert "wt-embed-hoehe" in body_hell
+
+
+def test_embed_auto_hoehe_keine_endlosschleife_178(client, podium_seed):
+    """(178) Das Auto-Hoehe-Skript misst den INHALT (.emb-panel) statt
+    documentElement.scrollHeight - dieser waere mindestens so gross wie
+    der iFrame-Viewport und wuchs mit jeder Hoehe-Anpassung mit
+    (Nutzerbefund: 'Hoehe quasi unendlich beim Scrollen'). Der Delta-Guard
+    unterbindet Rest-Echos, der Empfaenger hat einen 1600-px-Deckel."""
+    body = client.get("/embed/podium").data.decode("utf-8")
+    assert 'querySelector(".emb-panel")' in body          # Inhalts-Messung
+    assert "documentElement.scrollHeight" not in body     # Schleifenquelle weg
+    assert "letzte" in body and ">= 2" in body            # Delta-Guard
+    assert "requestAnimationFrame" in body                # rAF-Batch
+
+    admin = client_admin_holt_einbetten(client)
+    assert "Math.min(e.data.hoehe + 6, 1600)" in admin    # Deckel im Snippet
+
+
+def client_admin_holt_einbetten(client):
+    """Hilfe: Admin-Login + /admin/einbetten HTML (fuer Snippet-Asserts)."""
+    # Die Admin-Seite braucht einen Admin; hier reicht der Quelltext-Check
+    # ueber die Datei, weil der Client kein Admin ist — deshalb direkt das
+    # Template lesen (Inhalt = was Admins angezeigt wird).
+    with open("templates/admin/einbetten.html", encoding="utf-8") as fh:
+        return fh.read()

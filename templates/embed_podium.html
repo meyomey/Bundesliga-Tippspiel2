@@ -69,24 +69,43 @@
   </script>
   {% endif %}
   <script>
-    /* (171) Auto-Hoehe: das Widget misst sich selbst und meldet dem
-       uebergeordneten Fenster (iFrame-Rahmen) die noetige Hoehe. Ohne
-       Empfänger-Skript bleibt es beim Fallback-Wert im Snippet — der
-       iFrame scrollt dann wie gehabt (kein Abschneiden von Inhalten). */
+    /* (171)+(178) Auto-Hoehe: das Widget misst seinen INHALT (.emb-panel)
+       und meldet dem uebergeordneten Fenster die noetige Hoehe.
+       (178) WICHTIG: bewusst NICHT die Dokument-Hoehe messen — die ist
+       mindestens so gross wie der iFrame-Viewport selbst und fuehrte zu
+       einer Endlos-Schleife (iFrame waechst, Meldung waechst mit, iFrame
+       waechst ... -> "unendlich hoher leerer Bereich"). Die Panel-Messung
+       ist vom Viewport unabhaengig; der Delta-Guard (>= 2 px) + rAF-Batch
+       unterbinden Rest-Echos. */
     (function () {
+      var letzte = 0;
+      function messen() {
+        var p = document.querySelector(".emb-panel");
+        if (p) {
+          return Math.ceil(p.getBoundingClientRect().top + p.offsetHeight) + 14;
+        }
+        return Math.max(document.body ? document.body.scrollHeight : 0, 240);
+      }
       function melden() {
         if (!window.parent || window.parent === window) return;
-        var h = Math.max(document.body.scrollHeight,
-                         document.documentElement.scrollHeight);
-        if (h > 0) {
+        var h = messen();
+        if (h > 0 && Math.abs(h - letzte) >= 2) {
+          letzte = h;
           try { window.parent.postMessage({ typ: "wt-embed-hoehe", hoehe: h }, "*"); } catch (e) {}
         }
       }
-      window.addEventListener("load", melden);
-      window.addEventListener("resize", melden);
-      if (window.ResizeObserver) {
-        try { new ResizeObserver(melden).observe(document.body); } catch (e) {}
+      var geplant = false;
+      function planen() {
+        if (geplant) return;
+        geplant = true;
+        requestAnimationFrame(function () { geplant = false; melden(); });
       }
+      window.addEventListener("load", planen);
+      window.addEventListener("resize", planen);
+      if (window.ResizeObserver) {
+        try { new ResizeObserver(planen).observe(document.body); } catch (e) {}
+      }
+      melden();
     })();
   </script>
 </body>

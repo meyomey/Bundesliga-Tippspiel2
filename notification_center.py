@@ -192,12 +192,12 @@ def send_user_notification(user, match, channels=None, *, tipped_user_ids=None,
     # E-Mail
     if "email" in channels and _truthy(getattr(user, "notify_email", True), True) and not _already_sent(user, match, "email", kind, sent_cache=sent_cache):
         try:
-            from mail_helpers import send_email
+            from mail_helpers import send_email, benachrichtigungs_fuss
 
             result["email"] = send_email(
                 f"⚽ Tipp-Erinnerung: {match.home_team.short_name} – {match.away_team.short_name}",
                 [user.email],
-                f"Hallo {user.username},\n\n{reminder_message(match)}\n\nJetzt tippen: {match_url}\n",
+                f"Hallo {user.username},\n\n{reminder_message(match)}\n\nJetzt tippen: {match_url}\n{benachrichtigungs_fuss(_base)}",
             )
             if result["email"]:
                 _mark_sent(user, match, "email", kind, sent_cache=sent_cache)
@@ -394,14 +394,15 @@ def send_digest_reminders(matches, channels, *, wave: int = 1, now=None,
             gesendet = False
             try:
                 if ch == "email":
-                    from mail_helpers import send_email
+                    from mail_helpers import send_email, benachrichtigungs_fuss
                     thema = (f"⚽ Tipp-Erinnerung: 1 offenes Spiel" if n == 1
                              else f"⚽ Tipp-Erinnerung: {n} offene Spiele")
                     body = (f"Hallo {user.username},\n\n"
                             f"du hast noch nicht getippt ({n} "
                             f"Spiel{'e' if n != 1 else ''}):\n\n"
                             f"{liste}\n\nJetzt tippen: {link}\n")
-                    gesendet = send_email(thema, [user.email], body)
+                    gesendet = send_email(thema, [user.email],
+                                          body + benachrichtigungs_fuss(base))
                 elif ch == "whatsapp":
                     from whatsapp import send_whatsapp_message
                     text = ("⚽ *Tipp-Erinnerung*\n\n"
@@ -550,8 +551,9 @@ def send_test_missing_tip_notification(user, channels=None) -> dict:
 
     if "email" in channels and _truthy(getattr(user, "notify_email", True), True) and user.email:
         try:
-            from mail_helpers import send_email
-            result["email"] = send_email(mail_thema, [user.email], mail_body)
+            from mail_helpers import send_email, benachrichtigungs_fuss
+            result["email"] = send_email(mail_thema, [user.email],
+                                         mail_body + benachrichtigungs_fuss(base))
         except Exception as e:
             current_app.logger.warning(f"Test-Reminder E-Mail fehlgeschlagen fuer User {user.id}: {e}")
 

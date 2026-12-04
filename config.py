@@ -52,6 +52,11 @@ class Config:
     MAIL_USERNAME = os.environ.get("MAIL_USERNAME")
     MAIL_PASSWORD = os.environ.get("MAIL_PASSWORD")
     MAIL_DEFAULT_SENDER = os.environ.get("MAIL_DEFAULT_SENDER", "noreply@tippspiel.local")
+    # (179) Zustellbarkeit: Mindestabstand zwischen zwei ausgehenden Mails
+    # (Sekunden). Buendig verschickte Erinnerungen ueber ein Relay (z. B.
+    # smtp.gmail.com) wirken sonst wie Massenpost — Telekom/t-online stuft
+    # so etwas als Spam ab (Befund 04.12.2026: 550 grey defer).
+    MAIL_SEND_PAUSE = float(os.environ.get("MAIL_SEND_PAUSE", "0.35"))
 
     # APIs
     FOOTBALL_DATA_TOKEN = os.environ.get("FOOTBALL_DATA_TOKEN", "")

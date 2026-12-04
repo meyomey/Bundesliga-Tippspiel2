@@ -269,6 +269,12 @@ GITHUB_UPLOAD_FILES = [
     "tests/test_cache_monitor_routes.py",
     # 07.11.2026 (177): aktueller Spieltag im Ranglisten-Dropdown markiert
     "tests/test_leaderboard_aktueller_md_177.py",
+    # 04.12.2026 (179): Mail-Zustellbarkeit (t-online-Bounce)
+    "tests/test_mail_zustellung_179.py",
+    # 04.12.2026 (181): Service-Fusszeile mit Profil-Link in Erinnerungs-Mails
+    "tests/test_mail_profil_fuss_181.py",
+    # 04.12.2026 (182): Testmail-Flash mit echtem Fehlergrund
+    "tests/test_mail_testflash_182.py",
     # 02.11.2026 (172): Admin-Seite „Website-Einbettung“ (Snippets)
     "templates/admin/einbetten.html",
     "tests/test_admin_einbetten.py",

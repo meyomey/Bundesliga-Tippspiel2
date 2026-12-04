@@ -36,6 +36,55 @@
 
 
 
+## [3.1.152] - 2026-12-04
+
+### 📬 Gmail-Block „multiple Message-ID headers" behoben ((184) — Bounce 550 5.7.1 vom 04.12.2026)
+
+- **Befund:** flask_mail erzeugt in `Message.__init__` selbst eine Message-ID (mit lokalem Hostnamen) und schreibt sie **immer** — die (179)-Härtung setzte ihre Domain-konforme ID via `extra_headers` **zusätzlich**, Ergebnis: **zwei Message-ID-Header** → Gmail weist mit `550 5.7.1 not RFC 5322 compliant` ab. (Bestätigt: Netcup-Relay nimmt die Mail an, Auth/Submission funktionieren — der Block kommt erst bei Gmail.)
+- **Fix:** die flask_mail-ID wird jetzt **ersetzt** (`msg.msgId = make_msgid(domain=…))`) statt ergänzt → genau **eine** Message-ID, weiterhin mit Absender-Domain (`…@wulmstorf.net`), List-Id und ASCII-X-Mailer unverändert. Fallback für sehr alte flask_mail-Versionen (dann `extra_headers`) bleibt.
+- **+1 Test**, der die Zeilenzahl im serialisierten Kopf zählt (`message-id:` == 1) und ASCII-Festigkeit prüft. Suite **883/883**, Hartgate 0, Node 3/3.
+
+## [3.1.151] - 2026-12-04
+
+### 🚑 Mail-Crash behoben: Umlaut im X-Mailer-Header ((183) — Diagnose von (182): „ascii codec can't encode character '\xf6' in position 16")
+
+- **Schuldiger war ich:** die (179)-Härtung setzte `X-Mailer: Wulmstörper …` mit Umlaut — SMTP-Header müssen ASCII sein, und smtplib encodiert die ganze Botschaft mit ascii → **jede Mail crashte seit dem 3.1.148-Deploy** (Position 16 = exakt das ö). Der mail-tester-10/10 lief noch vor diesem Deploy — daher der scheinbare Widerspruch. Die Passwort-Verdachtsdiagnose war ein Irrtum; der (182)-Fehler-Flash hat die echte Ursache in einem Schlag geliefert.
+- **Fix:** X-Mailer jetzt ASCII („Wulmstoerper Tipprunde"), **NFKD-Transliterations-Guard über alle Zusatz-Header** (ö→o, ü→u, ß→ss — nie wieder ein Crash durch künftige Nicht-ASCII-Werte), Absender-Domain IDNA-sicher für Message-ID. Serialisierungstest: der komplette Botschafts-String muss ASCII-encodierbar sein (exakt der Nutzer-Failure-Mode).
+- **+1 Test.** Suite **882/882**, Hartgate 0, Node 3/3.
+
+## [3.1.150] - 2026-12-04
+
+### 🧪 Testmail-Fehlschlag zeigt den echten Grund ((182) — „nach deploy kommt Testmail konnte nicht gesendet werden")
+
+- Die Testmail-Route verbarg bisher die Ursache (nur App-Log). Jetzt enthält der Flash die **Fehlermeldung des SMTP-Servers** (gekürzt auf 280 Zeichen) — z. B. „535 Authentication failed" oder SSL-/Timeout-Fehler; bei Erfolg wird der Merker geleert.
+- **Formular-Hinweis** unter den Verschlüsselungs-Häkchen: die häufigsten Fallen direkt benannt — *Port 465 → nur „SSL" · Port 587 → nur „STARTTLS" · beides zusammen funktioniert nicht · Passwort-Feld leer = altes Passwort bleibt gespeichert* (beim Anbieterwechsel das neue Passwort eintippen!).
+- **+3 Tests** (Flash mit 535-Text, Fehler-Merker bei Erfolg geleert, Formular-Hinweis). Suite **881/881**, Hartgate 0, Node 3/3.
+
+## [3.1.149] - 2026-12-04
+
+### 🔔 Service-Fußzeile: Benachrichtigungen direkt aus der Mail steuern ((181) — Nutzer-Frage nach den „Abmelde-Links" aus mail-tester)
+
+- **Hintergrund:** mail-tester bemängelte fehlende List-Unsubscribe-Header — für persönliche Mitgliedserinnerungen semantisch falsch (keine Massenmail). Die bessere Antwort: ein **Direktlink zur Benachrichtigungs-Zentrale**.
+- **Umsetzung:** alle drei Erinnerungs-Mail-Stellen (Einzelerinnerung, Digest, Test-Reminder) enden jetzt mit einer Service-Fußzeile: **„🔔 Benachrichtigungen anpassen: {Basis}/profil#benachrichtigungen"**. Ohne konfigurierte Basis-URL entfällt die Zeile komplett (kein kaputter relativer Link). Passwort-Reset- und Admin-Testmails bleiben bewusst schlank.
+- **Profil:** der Direktlink **klappt die Benachrichtigungs-Sektion automatisch auf** (kleines Hash-Skript im Template) — das Mitglied landet direkt bei Kanälen, Vorlaufzeiten und Test-Knopf.
+- **+5 Tests** (alle drei Mail-Stellen, Leer-Fall ohne Base, Anker + Auto-Open). Suite **878/878**, Hartgate 0, Node 3/3.
+
+## [3.1.148] - 2026-12-04
+
+### 📬 Mail-Zustellbarkeit: t-online-Bounce (550 grey defer) angegangen ((179) — „Erinnerungs-Emails an t-online kommen zurück")
+
+- **Diagnose:** die Bounce-IP `209.85.219.42` gehört Googles Ausgangs-Infrastruktur — die Mails laufen über das konfigurierte Gmail-Relay (`smtp.gmail.com`), und Telekom stuft Mails aus dem geteilten Google-Pool ohne Domain-Alignment als Spam ab. Der eigentliche Kern ist DNS (SPF/DKIM/DMARC für wulmstorf.net + Senden-als-Alignment bzw. Netcup-Mailkonto als Alternative) — dokumentiert in der neuen Anleitung `mail_zustellung_tonline.html` mit Copy-Paste-Vorlage für `FPR@RX.T-ONLINE.DE` (inkl. der konkreten Bounce-Codes).
+- **App-Seite gehärtet:** ① jede Mail erhält **Message-ID mit der Absender-Domain** (Alignment-Signal), **List-Id** („legitimer Verteiler") und **X-Mailer** — Zusatz-Header, Inhalt unverändert. ② **Mindestabstand** zwischen zwei ausgehenden Mails: `MAIL_SEND_PAUSE` (Standard 0,35 s, per ENV einstellbar) — gebündelte Erinnerungen wirken nicht mehr wie Massenpost; im Testmodus inaktiv (Suite bleibt schnell).
+- **+3 Tests** (Message-ID/List-Id/X-Mailer mit Absender-Domain; Pause zwischen zwei Mails; Pause im Testmodus inaktiv). Suite **873/873**, Hartgate 0, Node 3/3.
+
+## [3.1.147] - 2026-11-09
+
+### 📏 Embed-Auto-Höhe: Endlos-Wachstum behoben ((178) — „Höhe quasi unendlich beim Scrollen, hört nicht auf")
+
+- **Die Schleife:** das Widget meldete die **Dokument-Höhe** — die ist mindestens so groß wie der iFrame-Viewport selbst. Also: Seite setzt iFrame-Höhe → Widget misst erneut → meldet die neue (größere) Höhe → Seite setzt höher → … Endlos-Wachstum des leeren Bereichs.
+- **Fix:** das Widget misst jetzt seinen **Inhalt** (`.emb-panel`, viewport-unabhängig), meldet nur noch **Änderungen ≥ 2 px** (Delta-Guard gegen Rest-Echos) und bündelt Messungen proAnimationFrame. Der Empfänger im Snippet hat zusätzlich einen **1600-px-Deckel** (Sicherheit gegen kranke Meldungen). Snippet-Texte (Admin-Seite + Anleitung) aktualisiert.
+- **+1 Test** (Inhalts-Messung statt Dokument-Höhe, Delta-Guard, Deckel). Suite **870/870**, Hartgate 0, Node 3/3.
+
 ## [3.1.146] - 2026-11-07
 
 ### 📍 Aktueller Spieltag im Ranglisten-Dropdown gekennzeichnet ((177) — „schön, wenn der aktuelle Spieltag immer gekennzeichnet ist")

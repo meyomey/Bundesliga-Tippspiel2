@@ -42,8 +42,10 @@
   window.addEventListener("message", function (e) {
     if (e.origin !== "https://tipp.wulmstorf.net") return;
     if (e.data &amp;&amp; e.data.typ === "wt-embed-hoehe" &amp;&amp; e.data.hoehe) {
+      /* (178) Deckel 1600 px: Sicherheit gegen kranke Meldungen. */
+      var ziel = Math.min(e.data.hoehe + 6, 1600);
       document.querySelectorAll(".wt-rangliste-iframe").forEach(function (f) {
-        f.style.height = (e.data.hoehe + 6) + "px";
+        f.style.height = ziel + "px";
       });
     }
   });

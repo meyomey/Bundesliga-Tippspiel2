@@ -91,9 +91,11 @@ Verwendungszweck: Tippspiel + Spielername') }}
         </label>
         <label>{{ form.mail_default_sender.label }} {{ form.mail_default_sender(class_='input', placeholder='tipprunde@example.de') }}</label>
         <div class="mail-check-row">
+          <!-- (182) Hauefige Falle: beide Haeckchen (SSL+STARTTLS uebereinander = kaputt). -->
           <label class="check">{{ form.mail_use_tls() }} <span>STARTTLS</span></label>
           <label class="check">{{ form.mail_use_ssl() }} <span>SSL</span></label>
         </div>
+        <small class="muted" style="display:block; margin-top:2px;">(182) Nur EIN Häkchen: Netcup-Postfach Port 465 → nur „SSL“. Port 587 → nur „STARTTLS“. Beide zusammen funktionieren nicht. Passwort-Feld leer = altes Passwort bleibt gespeichert.</small>
         <div class="grid-3" style="grid-template-columns: 1fr auto; align-items:end;">
           <label>{{ form.mail_test_recipient.label }} {{ form.mail_test_recipient(class_='input', placeholder='empfaenger@example.de') }}</label>
           <button type="submit" class="btn-ghost" formaction="{{ url_for('admin.test_mail') }}" formmethod="post">

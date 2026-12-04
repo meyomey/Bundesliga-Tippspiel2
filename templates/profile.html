@@ -383,4 +383,14 @@ window.addEventListener('load', () => {
   });
 });
 </script>
+<script>
+  /* (181) Direktlink aus Erinnerungs-Mails (#benachrichtigungen) oeffnet
+     die Benachrichtigungs-Zentrale direkt (details-Element faellt sonst zu). */
+  try {
+    if (location.hash === "#benachrichtigungen") {
+      var _bn = document.getElementById("benachrichtigungen");
+      if (_bn && !_bn.open) _bn.open = true;
+    }
+  } catch (e) { /* keine Sonderbehandlung noetig */ }
+</script>
 {% endblock %}

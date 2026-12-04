@@ -613,7 +613,11 @@ def test_mail():
     if ok:
         flash(f"✅ Testmail gesendet an {recipient}.", "success")
     else:
-        flash("❌ Testmail konnte nicht gesendet werden.", "danger")
+        # (182) Echten Grund anzeigen (Auth/SSL/Timeout …), sonst gruebelt
+        # der Admin nur "konnte nicht gesendet". Gekuerzt auf 280 Zeichen.
+        from mail_helpers import letzter_mail_fehler
+        detail = (letzter_mail_fehler() or "unbekannter Fehler")[:280]
+        flash(f"❌ Testmail fehlgeschlagen: {detail}", "danger")
     return redirect(url_for("admin.settings"))
 
 
