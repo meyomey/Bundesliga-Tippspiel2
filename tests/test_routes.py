@@ -192,9 +192,13 @@ class TestAdminRoutes:
             'password': 'admin123'
         }, follow_redirects=True)
 
-        monkeypatch.setattr('notification_center.send_test_missing_tip_notification', lambda user: {
-            'email': True, 'push': False, 'telegram': False, 'whatsapp': False
-        })
+        # (186) Die Route reicht jetzt optional eine Zieladresse durch —
+        # der Stub muss das Keyword annehmen.
+        monkeypatch.setattr('notification_center.send_test_missing_tip_notification',
+                            lambda user, channels=None, empfaenger=None: {
+                                'email': True, 'push': False,
+                                'telegram': False, 'whatsapp': False
+                            })
         response = client.post('/admin/settings/test-reminder', data={
             'csrf_token': '',
             'reminders_enabled': 'y',

@@ -263,6 +263,17 @@ def create_app(config_object=Config):
     # ── Bootstrap DB + Demo ──
     with app.app_context():
         db.create_all()
+        # (188) WICHTIG fuer Cron-/Scheduler-Prozesse: die im Adminbereich
+        # gespeicherten SMTP-Zugangsdaten liegen in der DB (Settings), galten
+        # aber bisher nur im Web-Prozess, nachdem dort jemand gespeichert
+        # hatte. Ein frischer Cron-Prozess nutzte deshalb die Config-Defaults
+        # (smtp.gmail.com!) — die Reminder-Mails gingen am Netcup-Postfach
+        # vorbei ueber Gmail (Screenshot-Absender meyer.heiko@gmail.com).
+        try:
+            from mail_helpers import apply_mail_settings
+            apply_mail_settings()
+        except Exception as e:
+            app.logger.warning(f"Mail-Einstellungen beim Start nicht angewendet: {e}")
         # create_all ergaenzt bei bestehenden Tabellen KEINE neuen Spalten -
         # ausstehende Migrationen (z. B. matches.venue, 12.09.2026) direkt
         # nachziehen, sonst crasht der Start mit "no such column".

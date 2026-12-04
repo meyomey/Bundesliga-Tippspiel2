@@ -487,7 +487,8 @@ def _next_open_match_for_user(user):
     return None
 
 
-def send_test_missing_tip_notification(user, channels=None) -> dict:
+def send_test_missing_tip_notification(user, channels=None,
+                                       empfaenger=None) -> dict:
     """Sendet eine Test-Benachrichtigung fuer fehlende Tipps an genau einen User.
 
     Die Testfunktion schreibt bewusst keinen NotificationLog-Eintrag, damit echte
@@ -552,7 +553,10 @@ def send_test_missing_tip_notification(user, channels=None) -> dict:
     if "email" in channels and _truthy(getattr(user, "notify_email", True), True) and user.email:
         try:
             from mail_helpers import send_email, benachrichtigungs_fuss
-            result["email"] = send_email(mail_thema, [user.email],
+            # (186) Optional an eine Testadresse (z. B. t-online), damit sich
+            # die Zustellbarkeit pruefen laesst, ohne ein Konto zu wechseln.
+            ziel = (empfaenger or "").strip() or user.email
+            result["email"] = send_email(mail_thema, [ziel],
                                          mail_body + benachrichtigungs_fuss(base))
         except Exception as e:
             current_app.logger.warning(f"Test-Reminder E-Mail fehlgeschlagen fuer User {user.id}: {e}")

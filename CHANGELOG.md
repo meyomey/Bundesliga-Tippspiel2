@@ -36,6 +36,33 @@
 
 
 
+## [3.1.155] - 2026-12-04
+
+### 🚑 Reminder-Mails gingen über Gmail statt über das Netcup-Postfach ((188) — Screenshot: Absender `meyer.heiko@gmail.com`)
+
+- **Befund:** Im Adminbereich war `tipprunde@wulmstorf.net` gespeichert, die automatische Erinnerung kam trotzdem vom Gmail-Konto. Ursache im Code: die gespeicherten Mail-Settings werden erst durch `apply_mail_settings()` in die Flask-Config gehoben — **das lief nur in den Admin-Routen**. Cron-Job und Scheduler starten einen **frischen Prozess**, dort galten die `config.py`-Defaults: `smtp.gmail.com` + Gmail-Absender. Jeder Admin-Klick auf „Einstellungen" reparierte es nur für den Web-Prozess — die Automatik blieb auf Gmail.
+- **Fix ①:** `create_app()` wendet die gespeicherten Mail-Settings jetzt **beim Start** an (nach `db.create_all()`) — damit auch in Cron/Scheduler.
+- **Fix ②:** `send_email()` setzt den Absender **explizit** aus `MAIL_DEFAULT_SENDER` statt sich auf den Bibliotheks-Default zu verlassen.
+- **Beweis:** frischer Prozess liefert `mx2e66.netcup.net` / 465 / SSL / `tipprunde@wulmstorf.net` (vorher `smtp.gmail.com` / `noreply@tippspiel.local`).
+- **+4 Tests** (Start-Aufruf vorhanden, Settings → Config, expliziter Absender, kein Gmail-Rückfall). Suite **893/893**, Hartgate 0, Node 3/3.
+
+## [3.1.154] - 2026-12-04
+
+### ✉ „Mail testen" direkt bei jedem Mitglied ((187) — t-online-Zustellbarkeit ohne eigenes Testpostfach prüfen)
+
+- **Anlass:** Für den t-online-Test fehlte ein eigenes Postfach. Der bessere Weg liegt ohnehin näher: die **echten t-online-Mitglieder** der Runde.
+- **Neu:** In der Benutzerverwaltung (Admin → Benutzer) steht bei jedem Mitglied mit E-Mail-Adresse ein Knopf **„✉ Mail testen"**. Er schickt die komplette Erinnerungs-Mail (inkl. Profil-Fußzeile) an **genau diese Adresse** — und **nur per E-Mail**, damit der Admin nicht zusätzlich Push/Telegram/WhatsApp bekommt.
+- Route nimmt dafür `nur_mail=1` an; der Flash nennt die Zieladresse und bei Fehlschlag den echten SMTP-Grund (aus 3.1.150).
+- **+2 Tests** (Kanal-Beschränkung + Zieladresse, CSRF im Formular). Suite **889/889**, Hartgate 0, Node 3/3.
+
+## [3.1.153] - 2026-12-04
+
+### 🎯 Test-Erinnerung an eine freie Adresse + Kanal-Selbsttest ((186) — nach dem Widerruf des Gmail-App-Passworts)
+
+- **Test-Erinnerung mit Zieladresse:** Der Knopf im Adminbereich verschickte bisher nur an die eigene Admin-Adresse — für einen t-online-Zustellbarkeitstest taugte das nicht. Neues Feld **„Test-Empfänger"**: der komplette Erinnerungstext (inkl. Profil-Fußzeile aus 3.1.149) geht dorthin; leer = eigene Adresse wie bisher.
+- **Kanal-Selbsttest** in den Mail-Einstellungen: zeigt den **tatsächlich gespeicherten** Stand (Server, Port, SSL/STARTTLS, Benutzer, Absender) und warnt rot bei den drei Klassikern — *beide Häkchen gesetzt*, *noch `smtp.gmail.com` hinterlegt* (kritisch seit der App-Passwort-Widerruf jeden Versand bricht), *Absender ist noch eine Gmail-Adresse*. Ohne Verschlüsselung kommt eine orange Warnung (Netcup lehnt ab).
+- **+4 Tests.** Suite **887/887**, Hartgate 0, Node 3/3.
+
 ## [3.1.152] - 2026-12-04
 
 ### 📬 Gmail-Block „multiple Message-ID headers" behoben ((184) — Bounce 550 5.7.1 vom 04.12.2026)

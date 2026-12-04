@@ -128,6 +128,13 @@
       {% if u.email or u.phone %}
       <div class="uc-contact">
         <a href="mailto:{{ u.email }}" class="uc-link">📧 <span>{{ u.email }}</span></a>
+        {# (187) Zustellbarkeit direkt bei diesem Mitglied pruefen #}
+        <form method="post" action="{{ url_for('admin.test_reminder') }}" style="display:inline; margin-left:6px;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="test_reminder_recipient" value="{{ u.email }}">
+          <input type="hidden" name="nur_mail" value="1">
+          <button type="submit" class="btn-ghost btn-sm" title="Komplette Erinnerungs-Mail an diese Adresse senden">✉ Mail testen</button>
+        </form>
         {% if u.phone %}
           {% set wa = u.phone | replace('+','') | replace(' ','') | replace('-','') | replace('/','') %}
           <a href="https://wa.me/{{ wa }}" target="_blank" class="uc-link">📱 <span>{{ u.phone }}</span></a>

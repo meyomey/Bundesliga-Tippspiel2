@@ -275,6 +275,10 @@ GITHUB_UPLOAD_FILES = [
     "tests/test_mail_profil_fuss_181.py",
     # 04.12.2026 (182): Testmail-Flash mit echtem Fehlergrund
     "tests/test_mail_testflash_182.py",
+    # 04.12.2026 (186): Test-Erinnerung an freie Adresse + Kanal-Selbsttest
+    "tests/test_mail_kalender_186.py",
+    # 04.12.2026 (188): Mail-Settings gelten auch im Cron-Prozess
+    "tests/test_mail_startkonfig_188.py",
     # 02.11.2026 (172): Admin-Seite „Website-Einbettung“ (Snippets)
     "templates/admin/einbetten.html",
     "tests/test_admin_einbetten.py",

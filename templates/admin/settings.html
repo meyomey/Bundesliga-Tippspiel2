@@ -162,9 +162,40 @@ Verwendungszweck: Tippspiel + Spielername') }}
           Automatik läuft über <code>cron_jobs.py reminder</code> bzw. <code>cron_jobs.py all</code>.
           Jeder Spieler steuert im Profil selbst, welche Kanäle genutzt werden und wie viele Stunden vor Anpfiff erinnert wird.
         </p>
+        <div style="border:1px solid #dbe3ea; border-radius:10px; padding:12px 14px; margin:12px 0; background:#f8fafc;">
+          <strong>(186) Kanal-Selbsttest</strong>
+          <p class="muted small" style="margin:4px 0 8px;">
+            Aktuell gespeichert: <strong>{{ mail_server or "—" }}</strong> · Port <strong>{{ mail_port or "—" }}</strong>
+            · {% if mail_use_ssl %}<strong>SSL</strong>{% elif mail_use_tls %}<strong>STARTTLS</strong>{% else %}<strong>keine Verschlüsselung</strong>{% endif %}
+            · Benutzer <strong>{{ mail_username or "—" }}</strong>
+            · Absender <strong>{{ mail_default_sender or "—" }}</strong><br>
+            {% if mail_use_ssl and mail_use_tls %}
+              <span style="color:#b91c1c; font-weight:700;">⚠ Beide Häkchen gesetzt — das bricht den Versand. Nur eins wählen (465 → SSL).</span><br>
+            {% endif %}
+            {% if "gmail.com" in (mail_server or "") %}
+              <span style="color:#b91c1c; font-weight:700;">⚠ Es ist noch ein Gmail-Server hinterlegt. Wenn das App-Passwort widerrufen ist, schlägt JEDER Versand fehl.</span><br>
+            {% endif %}
+            {% if not mail_use_ssl and not mail_use_tls %}
+              <span style="color:#b45309; font-weight:700;">⚠ Ohne Verschlüsselung wird Netcup den Versand ablehnen.</span><br>
+            {% endif %}
+            {% if "gmail.com" in (mail_default_sender or "") %}
+              <span style="color:#b91c1c; font-weight:700;">⚠ Absenderadresse ist noch eine Gmail-Adresse.</span><br>
+            {% endif %}
+          </p>
+          <form method="post" action="{{ url_for('admin.test_mail') }}">
+            {{ form.hidden_tag() }}
+            <button type="submit" class="btn-ghost">✉ Testmail an die Adresse oben senden</button>
+          </form>
+        </div>
         <div class="mail-check-row" style="align-items:center; gap:10px; flex-wrap:wrap;">
+          <label style="display:block; margin-bottom:6px; max-width:420px;">
+            Test-Empfänger für die Erinnerung
+            <input type="email" name="test_reminder_recipient" class="input"
+                   placeholder="leer = eigene Adresse (z. B. dein-name@t-online.de)">
+            <small class="muted">(186) Der komplette Erinnerungstext inkl. Profil-Fußzeile geht an diese Adresse — so lässt sich die Zustellbarkeit prüfen.</small>
+          </label>
           <button type="submit" class="btn-ghost" formaction="{{ url_for('admin.test_reminder') }}" formmethod="post">
-            🔔 Test-Erinnerung an mich senden
+            🔔 Test-Erinnerung senden
           </button>
           <a href="{{ url_for('admin.admin_open_tips') }}" class="btn-ghost">Offene Tipps prüfen →</a>
         </div>

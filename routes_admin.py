@@ -652,8 +652,23 @@ def test_reminder():
         pass
 
     from notification_center import send_test_missing_tip_notification
-    result = send_test_missing_tip_notification(current_user)
+    # (186) Zieladresse fuer den Zustellbarkeits-Test (leer = eigene Adresse)
+    # (187) Aus der Benutzerverwaltung kommt die Adresse direkt mit (Aktion
+    # "Mail testen" je Mitglied) — dann sind Push/Telegram/WhatsApp nicht
+    # gemeint, sondern ausschliesslich der E-Mail-Weg.
+    _ziel = (request.form.get("test_reminder_recipient") or "").strip()
+    _nur_mail = (request.form.get("nur_mail") or "") == "1"
+    _kwargs = {"empfaenger": _ziel}
+    if _nur_mail:
+        _kwargs["channels"] = ("email",)
+    result = send_test_missing_tip_notification(current_user, **_kwargs)
     sent = [k for k, ok in result.items() if ok]
+    if _ziel and result.get("email"):
+        flash(f"✅ Test-Erinnerung an {_ziel} gesendet.", "success")
+    elif _ziel:
+        from mail_helpers import letzter_mail_fehler
+        flash(f"❌ Test-Erinnerung an {_ziel} fehlgeschlagen: "
+              f"{(letzter_mail_fehler() or 'unbekannter Fehler')[:280]}", "danger")
     log_admin_action(
         "test_missing_tip_reminder",
         "user", current_user.id,
@@ -846,6 +861,13 @@ def settings():
                            api_configured=not api_missing,
                            whatsapp_group_configured=bool(get_setting("whatsapp_group_url", "")),
                            mail_password_configured=bool(get_setting("mail_password", current_app.config.get("MAIL_PASSWORD", ""))),
+                           # (186) Ist-Stand fuer den Kanal-Selbsttest (nur Anzeige)
+                           mail_server=get_setting("mail_server", current_app.config.get("MAIL_SERVER", "")),
+                           mail_port=get_setting("mail_port", current_app.config.get("MAIL_PORT", 587)),
+                           mail_username=get_setting("mail_username", current_app.config.get("MAIL_USERNAME", "")),
+                           mail_default_sender=get_setting("mail_default_sender", current_app.config.get("MAIL_DEFAULT_SENDER", "")),
+                           mail_use_ssl=bool(get_setting("mail_use_ssl", False)),
+                           mail_use_tls=bool(get_setting("mail_use_tls", True)),
                            vapid_private_configured=bool(get_setting("vapid_private", current_app.config.get("VAPID_PRIVATE_KEY", ""))),
                            apifootball_configured=bool(get_setting("apifootball_token", current_app.config.get("APIFOOTBALL_TOKEN", ""))),
                            theodds_configured=bool(get_setting("the_odds_api_key", "")),

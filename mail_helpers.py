@@ -154,7 +154,12 @@ def send_email(subject, recipients, body, html=None):
     konfigurierte Mindestabstand (MAIL_SEND_PAUSE) einhalten — im
     Testmodus und bei Pause<=0 ohne Wartezeit."""
     try:
-        msg = Message(subject, recipients=recipients, body=body, html=html)
+        # (188) Absender explizit aus der Config setzen: ohne das greift der
+        # flask_mail-Default und die Mail kam mit fremder Absenderadresse an
+        # (Gmail statt tipprunde@wulmstorf.net).
+        _sender = current_app.config.get("MAIL_DEFAULT_SENDER") or None
+        msg = Message(subject, recipients=recipients, body=body, html=html,
+                      sender=_sender)
         _zustellbarkeits_header(msg)
         try:
             pause = float(current_app.config.get("MAIL_SEND_PAUSE", 0) or 0)
