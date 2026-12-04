@@ -92,6 +92,8 @@ class ProfileForm(FlaskForm):
     notify_telegram = BooleanField("Telegram", default=True)
     notify_whatsapp = BooleanField("WhatsApp (CallMeBot)", default=True)
     notify_hours_before = IntegerField("Erinnerung Stunden vor Anpfiff", default=1, validators=[Optional(), NumberRange(0, 24)])
+    notify_early_wave = BooleanField(
+        "Zusätzliche frühe Erinnerung (ca. 1 Tag vor dem Spieltag)", default=True)
     notify_only_favorite = BooleanField("Nur Spiele meines Lieblingsvereins", default=False)
     default_tip_view = SelectField(
         "Standard-Tippansicht",

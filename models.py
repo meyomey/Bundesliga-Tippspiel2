@@ -84,6 +84,10 @@ class User(UserMixin, db.Model):
     notify_telegram = db.Column(db.Boolean, default=True)
     notify_whatsapp = db.Column(db.Boolean, default=True)
     notify_hours_before = db.Column(db.Integer, default=1)
+    # (189) Fruehe Zusatz-Erinnerung (zweite Welle) auch pro Mitglied
+    # abschaltbar — bisher gab es den Schalter nur global im Adminbereich,
+    # im Profil war unsichtbar, dass zusaetzlich ~24 h vorher erinnert wird.
+    notify_early_wave = db.Column(db.Boolean, default=True)
     notify_only_favorite = db.Column(db.Boolean, default=False)
 
     # Persoenliche Standardansicht beim Klick auf „Tippen"

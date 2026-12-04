@@ -90,6 +90,13 @@
             {{ form.notify_hours_before(class_='input', min='0', max='24') }}
             <small class="muted">0 = nur kurz vor Anpfiff, 1 = Standard</small>
           </label>
+          {# (189) Die zweite Welle war bisher unsichtbar: sie verschickt
+             zusaetzlich ~1 Tag vorher eine Erinnerung. #}
+          <label class="check">{{ form.notify_early_wave() }}
+            <span>{{ form.notify_early_wave.label.text }}
+              <small class="muted" style="display:block;">Ohne diese Option kommt nur die Erinnerung kurz vor Anpfiff.</small>
+            </span>
+          </label>
           <label class="check">{{ form.notify_only_favorite() }} <span>{{ form.notify_only_favorite.label.text }}</span></label>
           <button type="submit" class="btn-primary btn-sm">💾 Benachrichtigungen speichern</button>
         </form>

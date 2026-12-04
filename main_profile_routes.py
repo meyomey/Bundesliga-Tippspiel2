@@ -94,13 +94,21 @@ def _profile():
         default_tip_view = form.default_tip_view.data if form.default_tip_view.data in ("normal", "quick") else "normal"
         current_user.default_tip_view = default_tip_view
         if request.form.get("notification_form") == "1":
-            current_user.notify_enabled = bool(form.notify_enabled.data)
-            current_user.notify_email = bool(form.notify_email.data)
-            current_user.notify_push = bool(form.notify_push.data)
-            current_user.notify_telegram = bool(form.notify_telegram.data)
-            current_user.notify_whatsapp = bool(form.notify_whatsapp.data)
+            # (190) Checkboxen MUESSEN aus dem Formular kommen, nicht aus dem
+            # Feld-Default. WTForms setzt BooleanField mit default=True auch
+            # dann auf True, wenn das Haekchen im POST FEHLT — ein
+            # abgewaehlter Kanal waere damit unmoeglich (Fund 04.12.2026:
+            # notify_email blieb trotz Abwahl True). Fehlt der Schluessel,
+            # ist die Checkbox nicht angehakt = abgewaehlt.
+            _f = request.form
+            current_user.notify_enabled = _f.get("notify_enabled") is not None
+            current_user.notify_email = _f.get("notify_email") is not None
+            current_user.notify_push = _f.get("notify_push") is not None
+            current_user.notify_telegram = _f.get("notify_telegram") is not None
+            current_user.notify_whatsapp = _f.get("notify_whatsapp") is not None
             current_user.notify_hours_before = form.notify_hours_before.data or 1
-            current_user.notify_only_favorite = bool(form.notify_only_favorite.data)
+            current_user.notify_early_wave = _f.get("notify_early_wave") is not None
+            current_user.notify_only_favorite = _f.get("notify_only_favorite") is not None
         current_user.favorite_team_id = form.favorite_team_id.data or None
 
         try:

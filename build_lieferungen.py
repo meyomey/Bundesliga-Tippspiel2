@@ -279,6 +279,9 @@ GITHUB_UPLOAD_FILES = [
     "tests/test_mail_kalender_186.py",
     # 04.12.2026 (188): Mail-Settings gelten auch im Cron-Prozess
     "tests/test_mail_startkonfig_188.py",
+    # 04.12.2026 (189)/(190): fruehe Welle abschaltbar + Kanal-Checkboxen-Fix
+    "tests/test_early_wave_189.py",
+    "tests/test_profil_kanaele_190.py",
     # 02.11.2026 (172): Admin-Seite „Website-Einbettung“ (Snippets)
     "templates/admin/einbetten.html",
     "tests/test_admin_einbetten.py",

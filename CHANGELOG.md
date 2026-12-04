@@ -36,6 +36,19 @@
 
 
 
+## [3.1.156] - 2026-12-04
+
+### 🔔 Frühe Zusatz-Erinnerung sichtbar & abschaltbar · Kanal-Checkboxen endlich abwählbar
+
+**(189) „Im Profil steht 1 Stunde, die Mails kommen viel früher"**
+- **Ursache:** Die *zweite, frühe Welle* ist standardmäßig **an** und erinnert zusätzlich rund einen Tag vor dem Spieltag („rechtzeitig vor Tippschluss, bevor der Spieltag vorbei ist"). Im Profil war davon **nichts** zu sehen — der Schalter existierte nur global im Adminbereich.
+- **Jetzt:** neues Häkchen im Profil **„Zusätzliche frühe Erinnerung (ca. 1 Tag vor dem Spieltag)"**. Abwählen = nur noch die Erinnerung kurz vor Anpfiff. Bestandsmitglieder behalten das bisherige Verhalten (Migration `users.notify_early_wave`, Standard an). Die Hauptwelle bleibt unberührt.
+
+**(190) Gravierender Nebenfund: Benachrichtigungs-Checkboxen waren nicht abwählbar**
+- WTForms setzt ein `BooleanField` mit `default=True` **auch dann auf True, wenn das Häkchen im POST fehlt**. Wer „E-Mail" abhakte und speicherte, bekam weiter Mails (`notify_email` blieb `True`). Das betraf **alle** Kanäle (E-Mail/Push/Telegram/WhatsApp) und den Hauptschalter.
+- **Fix:** Die Route entscheidet jetzt am **Vorhandensein des Feldes im POST** — fehlt es, ist der Kanal aus.
+- **+10 Tests** (frühe Welle an/aus, Hauptwelle unberührt, alle Kanäle abwählbar, Vorlaufstunden, Migration). Suite **903/903**, Hartgate 0, Node 3/3.
+
 ## [3.1.155] - 2026-12-04
 
 ### 🚑 Reminder-Mails gingen über Gmail statt über das Netcup-Postfach ((188) — Screenshot: Absender `meyer.heiko@gmail.com`)

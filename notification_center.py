@@ -25,6 +25,16 @@ def _truthy(value, default=True):
 WAVE_KINDS = {1: "match_reminder", 2: "match_reminder_w2"}
 
 
+def user_wants_early_wave(user) -> bool:
+    """(189) Darf dieses Mitglied die fruehe Zusatz-Welle bekommen?
+
+    Ohne den Schalter im Profil war unsichtbar, dass zusaetzlich rund einen
+    Tag vorher erinnert wird. Standard bleibt an (bisheriges Verhalten),
+    abschaltbar pro Mitglied.
+    """
+    return _truthy(getattr(user, "notify_early_wave", True), True)
+
+
 def reminder_second_wave_enabled() -> bool:
     """Zweite, fruehe Reminder-Welle an/aus (Admin-Schalter, Standard: an)."""
     try:
@@ -379,6 +389,9 @@ def send_digest_reminders(matches, channels, *, wave: int = 1, now=None,
                 if not user.push_subscription:
                     continue
             else:
+                continue
+            if wave == 2 and not user_wants_early_wave(user):
+                # (189) Mitglied hat die fruehe Zusatz-Erinnerung abgewaehlt
                 continue
             eligible = [m for m in matches
                         if user_wants_match_reminder(

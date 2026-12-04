@@ -147,6 +147,13 @@ def _migration_invitation_codes_schema():
             changed += 1
     return f"invitation_codes sichergestellt; {changed} Spalte(n) ergaenzt"
 
+def _migration_user_notify_early_wave():
+    """(189) notify_early_wave: fruehe Zusatz-Erinnerung pro Mitglied
+    abschaltbar. Bestandsnutzer behalten das bisherige Verhalten (an)."""
+    _add_column_if_missing("users", "notify_early_wave", "BOOLEAN", "1")
+    return "users.notify_early_wave (fruehe Zusatz-Erinnerung) sichergestellt"
+
+
 def _migration_user_calendar_token():
     """(91) users.calendar_token: geheimer Token fuer den persoenlichen
     ICS-Kalender-Feed. Bestehende User erhalten einen Zufalls-Token."""
@@ -183,6 +190,7 @@ MIGRATIONS = [
     ("2026_09_12_001_match_venue", "Stadion-Spalte fuer Spielinfos", _migration_match_venue),
     ("2026_09_27_001_user_calendar_token", "Kalender-Token fuer ICS-Feed", _migration_user_calendar_token),
     ("2026_10_09_001_match_live_synced_at", "Live-Sync-Zeitstempel fuer Frische-Guard", _migration_match_live_synced_at),
+    ("2026_12_04_001_user_notify_early_wave", "Fruehe Zusatz-Erinnerung pro Mitglied abschaltbar", _migration_user_notify_early_wave),
 ]
 
 
